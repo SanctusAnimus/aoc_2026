@@ -43,7 +43,7 @@ proc part2(input: seq[string]): int =
 
     var squares: int = 0
 
-    # search for # in line, then do diagonal check for forward squares, and validate two other edges
+    # search for # in line, then search for second # in sub-square from it, rotate direction 45 deg and 90 deg and check if they have #
     for line_idx, line in input[0..^2]:
         # echo "iterating ", line 
         for c_idx, c in line[0..^2]:
@@ -52,7 +52,7 @@ proc part2(input: seq[string]): int =
 
             # echo "got first # at ", line_idx, " ", c_idx, " searching until ", (line_len - c_idx), " ", (input_len - line_idx - 1)
 
-            for j in line_idx ..< input_len: # these bounds are all incorrect
+            for j in line_idx ..< input_len:
                 for i in (c_idx + 1) ..< line_len:
                     if j == line_idx and i == c_idx:
                         continue
@@ -63,7 +63,7 @@ proc part2(input: seq[string]): int =
 
                     # echo "> got second # at ", j, " ", i
 
-                    # we got #, now rotate offset to it by 90deg twice and check if it has #
+                    # we got #, now rotate offset to it by 90deg and 45 deg
 
                     var offset_x = i - c_idx
                     var offset_y = j - line_idx
@@ -72,8 +72,7 @@ proc part2(input: seq[string]): int =
                     # echo "> first check will be at ", line_idx + offset_x , " ", c_idx - offset_y
                     # echo "> second check will be at ", line_idx + offset_x + offset_y, " ", c_idx + offset_x - offset_y
                     # (offset_x, offset_y)
-                    # rotated once is -offset_y, offset_x
-                    # TODO: out of bounds check
+                    # rotated 90deg is -offset_y, offset_x
                     var sq_y = line_idx + offset_x
                     var sq_x = c_idx - offset_y
                     if (sq_y < 0 or sq_y >= input_len):
@@ -84,6 +83,7 @@ proc part2(input: seq[string]): int =
                     if input[sq_y][sq_x] == '.':
                         continue
                     
+                    # rotated 45deg is P1.x + x - y, P1.y + x + y
                     var rot_y = line_idx + offset_x + offset_y
                     var rot_x = c_idx + offset_x - offset_y
                     if (rot_y < 0 or rot_y >= input_len): 
